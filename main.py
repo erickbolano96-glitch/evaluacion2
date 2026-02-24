@@ -1,40 +1,39 @@
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 import time
 
-driver = webdriver.Edge()
+driver = webdriver.Chrome()
 driver.maximize_window()
+driver.get("https://webdriveruniversity.com/")
 
-print("Abriendo página...")
-driver.get("https://www.saucedemo.com/")
+wait = WebDriverWait(driver, 15)
 
-time.sleep(1) 
+#  Método reutilizable
+def esperar(locator, condicion):
+    return wait.until(condicion(locator))
 
-print("Iniciando sesión...")
-driver.find_element(By.NAME, "user-name").send_keys("standard_user")
-time.sleep(1)
+# 1. Ir a Ajax Loader
+esperar((By.ID, "ajax-loader"), EC.element_to_be_clickable).click()
 
-driver.find_element(By.NAME, "password").send_keys("secret_sauce")
-time.sleep(1)
+driver.switch_to.window(driver.window_handles[1])
 
-driver.find_element(By.ID, "login-button").click()
-time.sleep(1)
+# 2. Medir tiempo de carga
+inicio = time.time()
+esperar((By.ID, "loader"), EC.invisibility_of_element_located)
+fin = time.time()
 
-print("En la página de productos...")
-time.sleep(1)
+print(f"Tiempo de carga: {fin - inicio:.2f} segundos")
 
-print("Agregando producto...")
-driver.find_element(
-    By.XPATH,
-    '//div[contains(text(),"T-Shirt")]/ancestor::div[@class="inventory_item"]//button'
-).click()
+# 3. Click en el botón
+esperar((By.ID, "button1"), EC.element_to_be_clickable).click()
 
-time.sleep(1)
+# 4. Validar modal
+modal = esperar((By.CLASS_NAME, "modal-content"), EC.visibility_of_element_located)
 
-print("Entrando al carrito...")
-driver.find_element(By.CLASS_NAME, "shopping_cart_link").click()
+if modal.is_displayed():
+    print("Modal mostrado correctamente")
 
-time.sleep(1)
-
-input("Presiona ENTER para cerrar...")
+input("Presiona Enter para cerrar...")
 driver.quit()
